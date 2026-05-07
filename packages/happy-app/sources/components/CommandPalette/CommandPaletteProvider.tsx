@@ -5,6 +5,7 @@ import { Modal } from '@/modal';
 import { CommandPalette } from './CommandPalette';
 import { Command } from './types';
 import { useGlobalKeyboard } from '@/hooks/useGlobalKeyboard';
+import { useSessionCycleKeyboard } from '@/hooks/useSessionCycleKeyboard';
 import { useAuth } from '@/auth/AuthContext';
 import { storage } from '@/sync/storage';
 import { useShallow } from 'zustand/react/shallow';
@@ -136,6 +137,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
 
     // Set up global keyboard handler only if feature is enabled
     useGlobalKeyboard(commandPaletteEnabled ? showCommandPalette : () => {});
+    useSessionCycleKeyboard();
 
     return <>{children}</>;
 }
