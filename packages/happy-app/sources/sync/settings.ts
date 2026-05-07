@@ -56,6 +56,9 @@ export const SettingsSchema = z.object({
             openclaw: z.boolean().optional(),
         }).default({}),
     }).default({ perMachine: {}, global: {} }).describe('Tracks which CLI installation warnings user has dismissed (per-machine or globally)'),
+
+    // Fork-specific feature flags (sahebjot/dev)
+    forkFlags: z.record(z.string(), z.boolean()).default({}).describe('Fork-specific feature toggles'),
 });
 
 //
@@ -107,6 +110,7 @@ export const settingsDefaults: Settings = {
     lastUsedPermissionMode: null,
     lastUsedModelMode: null,
     dismissedCLIWarnings: { perMachine: {}, global: {} },
+    forkFlags: {},
 };
 Object.freeze(settingsDefaults);
 
