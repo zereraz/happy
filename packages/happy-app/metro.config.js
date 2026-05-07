@@ -20,4 +20,14 @@ config.transformer.getTransformOptions = async () => ({
   },
 });
 
+const path = require('path');
+
+// pnpm monorepo: tell Metro to look at root node_modules
+const workspaceRoot = path.resolve(__dirname, '../..');
+config.watchFolders = [workspaceRoot];
+config.resolver.nodeModulesPaths = [
+  path.resolve(__dirname, 'node_modules'),
+  path.resolve(workspaceRoot, 'node_modules'),
+];
+
 module.exports = config;
