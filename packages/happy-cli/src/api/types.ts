@@ -218,13 +218,21 @@ export const CreateSessionResponseSchema = z.object({
 
 export type CreateSessionResponse = z.infer<typeof CreateSessionResponseSchema>
 
+export const ImageContentSchema = z.object({
+  type: z.literal('image'),
+  mimeType: z.string(),
+  data: z.string(),
+});
+export type ImageContent = z.infer<typeof ImageContentSchema>;
+
 export const UserMessageSchema = z.object({
   role: z.literal('user'),
   content: z.object({
     type: z.literal('text'),
     text: z.string()
   }),
-  localKey: z.string().optional(), // Mobile messages include this
+  images: z.array(ImageContentSchema).optional(),
+  localKey: z.string().optional(),
   meta: MessageMetaSchema.optional()
 })
 

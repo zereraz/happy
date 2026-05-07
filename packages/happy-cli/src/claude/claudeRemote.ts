@@ -31,7 +31,7 @@ export async function claudeRemote(opts: {
     jsRuntime?: JsRuntime,
 
     // Dynamic parameters
-    nextMessage: () => Promise<{ message: string, mode: EnhancedMode } | null>,
+    nextMessage: () => Promise<{ message: string, mode: EnhancedMode, images?: Array<{ type: 'image'; mimeType: string; data: string }> } | null>,
     onReady: () => void,
     isAborted: (toolCallId: string) => boolean,
 
@@ -143,6 +143,16 @@ export async function claudeRemote(opts: {
         }
     };
 
+    // Build user content — plain string or content blocks with images
+    function buildUserContent(text: string, images?: Array<{ type: 'image'; mimeType: string; data: string }>): any {
+        if (!images?.length) return text;
+        const blocks: any[] = [{ type: 'text', text }];
+        for (const img of images) {
+            blocks.push({ type: 'image', source: { type: 'base64', media_type: img.mimeType, data: img.data } });
+        }
+        return blocks;
+    }
+
     // Push initial message
     let messages = new PushableAsyncIterable<SDKUserMessage>();
     messages.push({
@@ -150,7 +160,7 @@ export async function claudeRemote(opts: {
         parent_tool_use_id: null,
         message: {
             role: 'user',
-            content: initial.message,
+            content: buildUserContent(initial.message, initial.images),
         },
     });
 
@@ -232,7 +242,7 @@ export async function claudeRemote(opts: {
                         messages.end();
                     } else {
                         mode = next.mode;
-                        messages.push({ type: 'user', parent_tool_use_id: null, message: { role: 'user', content: next.message } });
+                        messages.push({ type: 'user', parent_tool_use_id: null, message: { role: 'user', content: buildUserContent(next.message, next.images) } });
                     }
                 }).catch(() => {
                     messages.end();
