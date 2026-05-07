@@ -532,7 +532,7 @@ export const AgentInput = React.memo(React.forwardRef<MultiTextInputHandle, Agen
                 if (props.value.trim()) {
                     if (isSendBlocked) {
                         handleBlockedSendAttempt();
-                    } else if (!props.isSendDisabled) {
+                    } else if (!props.isSendDisabled && !props.isSending) {
                         props.onSend();
                     }
                     return true; // Key was handled
