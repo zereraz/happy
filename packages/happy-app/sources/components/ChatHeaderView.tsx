@@ -29,6 +29,8 @@ interface ChatHeaderViewProps {
     onAfterAvatarDelete?: () => void;
     onSidebarTogglePress?: () => void;
     sidebarCollapsed?: boolean;
+    onNotesPress?: () => void;
+    notesOpen?: boolean;
 }
 
 export const ChatHeaderView: React.FC<ChatHeaderViewProps> = ({
@@ -46,6 +48,8 @@ export const ChatHeaderView: React.FC<ChatHeaderViewProps> = ({
     onAfterAvatarDelete,
     onSidebarTogglePress,
     sidebarCollapsed,
+    onNotesPress,
+    notesOpen,
 }) => {
     const { theme } = useUnistyles();
     const navigation = useNavigation();
@@ -211,6 +215,20 @@ export const ChatHeaderView: React.FC<ChatHeaderViewProps> = ({
                             <Ionicons
                                 name={sidebarCollapsed ? 'albums-outline' : 'albums'}
                                 size={22}
+                                color={theme.colors.header.tint}
+                            />
+                        </Pressable>
+                    )}
+                    {onNotesPress && (
+                        <Pressable
+                            onPress={onNotesPress}
+                            hitSlop={10}
+                            style={styles.sidebarToggleButton}
+                            accessibilityLabel={notesOpen ? 'Close notes' : 'Open notes'}
+                        >
+                            <Ionicons
+                                name={notesOpen ? 'document-text' : 'document-text-outline'}
+                                size={20}
                                 color={theme.colors.header.tint}
                             />
                         </Pressable>

@@ -13,6 +13,8 @@ import {
 } from '@/components/modelModeOptions';
 import { getSuggestions } from '@/components/autocomplete/suggestions';
 import { ChatHeaderView } from '@/components/ChatHeaderView';
+import { ChatNotesPanel } from '@/components/ChatNotesPanel';
+import { useSessionNotes } from '@/hooks/useSessionNotes';
 import { ChatList } from '@/components/ChatList';
 import { Deferred } from '@/components/Deferred';
 import { EmptyMessages } from '@/components/EmptyMessages';
@@ -24,7 +26,7 @@ import { voiceHooks } from '@/realtime/hooks/voiceHooks';
 import { getCurrentVoiceConversationId, getCurrentVoiceSessionDurationSeconds, startRealtimeSession, stopRealtimeSession } from '@/realtime/RealtimeSession';
 import { gitStatusSync } from '@/sync/gitStatusSync';
 import { sessionAbort } from '@/sync/ops';
-import { storage, useIsDataReady, useLocalSetting, useLocalSettingMutable, useRealtimeStatus, useSessionMessages, useSessionUsage, useSetting } from '@/sync/storage';
+import { storage, useIsDataReady, useLocalSetting, useLocalSettingMutable, useRealtimeStatus, useSessionMessages, useSessionUsage, useSetting, useForkFlag } from '@/sync/storage';
 import { useSession } from '@/sync/storage';
 import { Session } from '@/sync/storageTypes';
 import { sync } from '@/sync/sync';
@@ -94,6 +96,12 @@ export const SessionView = React.memo((props: { id: string }) => {
     const toggleSidebar = React.useCallback(() => {
         setSidebarCollapsed(!sidebarCollapsed);
     }, [sidebarCollapsed, setSidebarCollapsed]);
+
+    // Chat notes (fork feature)
+    const chatNotesEnabled = useForkFlag('chatNotes');
+    const [notesOpen, setNotesOpen] = React.useState(false);
+    const [notes, setNotes] = useSessionNotes(sessionId);
+    const toggleNotes = React.useCallback(() => setNotesOpen(o => !o), []);
 
     const [selectedFile, setSelectedFile] = React.useState<GitFileStatus | null>(null);
     const handleSidebarFilePress = React.useCallback((file: GitFileStatus) => {
@@ -203,6 +211,8 @@ export const SessionView = React.memo((props: { id: string }) => {
                         onAvatarMenuRequest={Platform.OS === 'web' && session ? setSessionActionsAnchor : undefined}
                         onSidebarTogglePress={showSidebar ? toggleSidebar : undefined}
                         sidebarCollapsed={sidebarCollapsed}
+                        onNotesPress={chatNotesEnabled && (Platform.OS === 'web') ? toggleNotes : undefined}
+                        notesOpen={notesOpen}
                     />
                     {/* Voice status bar below header - not on tablet (shown in sidebar) */}
                     {!isTablet && realtimeStatus !== 'disconnected' && (
@@ -287,6 +297,9 @@ export const SessionView = React.memo((props: { id: string }) => {
                     />
                 </View>
             </Animated.View>
+            {chatNotesEnabled && notesOpen && (
+                <ChatNotesPanel notes={notes} onChangeNotes={setNotes} onClose={toggleNotes} />
+            )}
         </View>
     );
 });
